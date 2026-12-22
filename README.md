@@ -16,8 +16,9 @@ Nenhuma publicação foi feita automaticamente. O jogo local funciona sem Supaba
 2. No **SQL Editor**, execute `supabase-schema.sql` e depois `ranking-update.sql`. A segunda consulta cria o ranking online vazio e mantém as carreiras existentes.
 3. Em **Authentication → URL Configuration**, configure o endereço do jogo como Site URL e redirecionamento permitido.
 4. Edite `supabase-config.js` com a URL do projeto e a chave **publishable** ou **anon**. Chaves secretas e service_role nunca devem ser colocadas no navegador ou no GitHub.
-5. Abra **Minha conta** no menu. Crie uma conta, confirme o e-mail e entre. A carreira de conta começa com R$ 500 mil e fica separada da carreira local.
-6. O jogo salva alterações na nuvem após 15 segundos de inatividade. Você também pode usar **Salvar na nuvem**. Em caso de conflito, entre novamente para carregar a revisão mais recente.
+5. Em **Authentication → Emails**, configure SMTP próprio ou um plano que permita editar os modelos. Em **Confirm sign up** e **Reset password**, use o conteúdo de `email-otp-template.html`, preservando `{{ .Token }}`. Mantenha a confirmação de e-mail habilitada e o código com 6 dígitos.
+6. Abra **Minha conta** no menu. Informe o e-mail, digite o código recebido e crie sua senha. A carreira de conta começa com R$ 500 mil e fica separada da carreira local.
+7. O jogo salva alterações na nuvem após 15 segundos de inatividade. Você também pode usar **Salvar na nuvem**. Em caso de conflito, entre novamente para carregar a revisão mais recente.
 
 ## Estado da integração
 
@@ -43,7 +44,7 @@ Abra **Leilões → Consultar lotes**. O exemplo publica apenas a consulta do lo
 
 - `assets/` contém fotos, créditos e ícones. As licenças e fontes ficam em `assets/credits.json`.
 - `engine.js`, `negotiation.js` e `sales-ui.js` controlam o jogo e as negociações.
-- `online.js`, `community.js`, `supabase-config.js`, `supabase-schema.sql` e `ranking-update.sql` concentram a integração online.
+- `online.js`, `account-auth.js`, `community.js`, `supabase-config.js`, `supabase-schema.sql` e `ranking-update.sql` concentram a integração online.
 - A economia, os compradores e os diagnósticos são fictícios. O valor de mercado do jogo varia sobre a referência FIPE disponível ou estimativa identificada.
 - Fotos podem representar outra versão ou ano, com avisos na ficha.
 

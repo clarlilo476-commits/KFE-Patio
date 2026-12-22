@@ -45,7 +45,7 @@ document.addEventListener('submit',async event=>{
   if(event.target.id!=='online-form')return;event.preventDefault();if(onlineBusy)return;
   const form=event.target,d=new FormData(form),mode=event.submitter?.value||'login';onlineBusy=true;
   try{
-    const session=await cloudRequest(mode==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email:d.get('email'),password:d.get('password')});
+    const session=await cloudRequest('/auth/v1/token?grant_type=password',{email:d.get('email'),password:d.get('password')});
     form.reset();
     if(!session.access_token){onlineStatus('Confira seu e-mail para confirmar a conta. Depois entre aqui.');return;}
     await activateAccount(session);complete('Conta conectada.');location.hash=state.started?'dashboard':'account';if(!state.started&&!$('#welcome').open)$('#welcome').showModal();
@@ -70,6 +70,6 @@ document.addEventListener('click',async event=>{
     }
   }catch(e){onlineStatus(e.message);}finally{onlineBusy=false;}
 });
-document.querySelector('#welcome-online').addEventListener('click',()=>{$('#welcome').close();accountMode='signup';location.hash='account';});
+document.querySelector('#welcome-online').addEventListener('click',()=>{$('#welcome').close();resetAuthFlow('signup');location.hash='account';});
 document.addEventListener('click',()=>{const p=$('#welcome-balance');if(p&&onlineSession)p.textContent='Sua conta começa com R$ 500 mil e três carros no pátio. Escolha o nome da concessionária.';});
 
