@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6"><meta name="description" content="Pátio — seu próximo grande negócio. Simulador de concessionária de carros.">
+  <title>Pátio · Simulador de concessionária</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=photo-audit">
+  <script src="catalog.js" defer></script><script src="catalog-extra.js" defer></script><script src="assets-data.js?v=photo-audit" defer></script><script src="customers.js" defer></script><script src="engine.js" defer></script><script src="negotiation.js?v=buyer-traits" defer></script><script src="sounds.js" defer></script><script src="sales-ui.js?v=buyer-traits" defer></script><script src="supabase-config.js" defer></script><script src="online.js?v=server-prep" defer></script><script src="tutorial.js" defer></script><script src="logos.js" defer></script><script src="app.js?v=server-prep" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<aside class="sidebar"><a href="#dashboard" class="brand"><span class="brand-icon">p.</span>pátio<span class="brand-dot">®</span></a><div class="side-label">Sua próxima conquista.</div>
+<nav aria-label="Navegação principal" id="navigation"></nav>
+<div class="side-bottom"><div class="career"><span class="status-dot"></span> Carreira local <small>Seu progresso fica neste navegador</small></div><a href="#settings" class="nav-link">⚙ <span>Configurações</span></a><div class="company"><span class="avatar" id="company-logo">P</span><div><b id="company-name">Sua concessionária</b><small>Empreendedor independente</small></div></div></div></aside>
+<div class="workspace"><header class="topbar"><span class="breadcrumb" id="breadcrumb">Visão geral</span><div class="top-money"><div><small>Saldo disponível</small><strong id="cash"></strong></div><div><small>Lucro acumulado</small><strong id="profit"></strong></div><div><small>Patrimônio estimado</small><strong id="worth"></strong></div></div><button class="icon-button mobile-menu" data-action="mobile-menu" aria-label="Abrir todas as seções" aria-expanded="false">☰</button><button class="icon-button" id="theme-toggle" aria-label="Alternar tema">◐</button></header><div id="tabs" class="tabs" aria-label="Abas de veículos"></div><main id="main" tabindex="-1"></main><footer>pátio · Feito para quem enxerga oportunidades. <span id="save-state">Salvamento automático</span></footer></div>
+<button class="inbox-float" data-action="inbox" aria-label="Abrir propostas">✉ <span>Propostas</span><b id="proposal-count">0</b></button><div id="toast" role="status" aria-live="polite"></div>
+<dialog id="welcome"><form id="welcome-form"><span class="brand-icon">p.</span><p class="muted">Um bom negócio começa com um nome.</p><h1>O próximo capítulo<br>é da sua concessionária.</h1><p id="welcome-balance">Você começa com R$ 150 mil e três carros no pátio. Encontre oportunidades, negocie e construa sua reputação.</p><label>Nome da concessionária<input name="company" autocomplete="organization" maxlength="32" required placeholder="Ex.: Horizonte Motors…"></label><fieldset><legend>Escolha seu emblema</legend><div class="logo-options"><label><input type="radio" name="logo" value="P" checked><span>P</span></label><label><input type="radio" name="logo" value="◆"><span>◆</span></label><label><input type="radio" name="logo" value="↗"><span>↗</span></label><label><input type="radio" name="logo" value="◎"><span>◎</span></label></div></fieldset><button class="button primary" type="submit">Abrir minha concessionária <span>↗</span></button><button type="button" class="button" id="welcome-online">Entrar ou criar conta online</button><small>Carreira local · Com conta online, comece com R$ 500 mil</small></form></dialog>
+<noscript>Ative o JavaScript para jogar o Pátio.</noscript>
+</body></html>
+
+
+
+

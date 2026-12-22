@@ -1,0 +1,5 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),E=require('../engine.js');
+const w={window:{}};for(const f of ['catalog.js','assets-data.js'])vm.runInNewContext(fs.readFileSync(f,'utf8'),w);
+const cat=w.window.CATALOG.map(c=>({...c,base:w.window.ASSET_DATA[c.id]?.fipe?.value||c.base}));
+test('carreira antiga sem anúncios recupera propostas sem apagar progresso',()=>{const s=E.create(cat);delete s.listingVersion;s.inventory.forEach(i=>i.listed=false);s.offers=[];s.day=74;const cash=s.cash;assert.equal(E.prepareListings(s,cat),true);assert.ok(s.inventory.every(i=>i.listed));assert.ok(s.offers.length>0);assert.equal(s.cash,cash);assert.equal(E.prepareListings(s,cat),false);});
+test('compra entra anunciada e pausa continua respeitada',()=>{const s=E.create(cat);assert.equal(E.buy(s,cat,4,'cash'),null);const i=s.inventory.at(-1);assert.equal(i.listed,true);i.listed=false;E.prepareListings(s,cat);assert.equal(i.listed,false);});

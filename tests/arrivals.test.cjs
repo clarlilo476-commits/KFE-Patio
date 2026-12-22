@@ -1,0 +1,5 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),E=require('../engine.js');
+const w={window:{}};for(const f of ['catalog.js','assets-data.js'])vm.runInNewContext(fs.readFileSync(f,'utf8'),w);
+const cat=w.window.CATALOG.map(c=>({...c,base:w.window.ASSET_DATA[c.id]?.fipe?.value||c.base}));
+test('novos clientes chegam em dias posteriores mesmo com ofertas abertas',()=>{const s=E.create(cat),first=new Set(s.offers.map(o=>o.id));let overlap=false,arrivals=0;for(let i=0;i<20;i++){E.advance(s,cat);const counts=new Map();for(const o of s.offers){counts.set(o.uid,(counts.get(o.uid)||0)+1);if(o.received===s.day&&!first.has(o.id))arrivals++;assert.ok(o.expires>=s.day);}if([...counts.values()].some(n=>n>1))overlap=true;assert.ok([...counts.values()].every(n=>n<=4));assert.equal(new Set(s.offers.map(o=>o.name)).size,s.offers.length);}assert.ok(arrivals>3);assert.ok(overlap);});
+test('carros pausados não recebem propostas',()=>{const s=E.create(cat);s.inventory.forEach(i=>i.listed=false);E.advance(s,cat);assert.equal(s.offers.filter(o=>o.received===s.day).length,0);});

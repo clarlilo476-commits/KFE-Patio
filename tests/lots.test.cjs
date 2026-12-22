@@ -1,0 +1,4 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),E=require('../engine.js');
+const c={id:4,year:2010,base:50000,category:'popular',brand:'Teste',name:'Carro'};
+test('lotes mantêm dados no dia e variam entre dias',()=>{const s={day:1,inspected:[]},a=E.listing(s,c);assert.deepEqual(a,E.listing(s,c));assert.ok(a.condition<100&&a.km>0);s.day++;const b=E.listing(s,c);assert.notEqual(a.km,b.km);assert.notEqual(a.inspectionKey,b.inspectionKey);});
+test('inspeção pertence ao lote e diagnóstico acompanha a compra',()=>{const s={day:1,inspected:[],cash:100000,inventory:[],capacity:8,purchased:{},seq:1,logs:[],loans:[],staff:[]};const a=E.listing(s,c);s.inspected.push(a.inspectionKey);assert.equal(E.listing(s,c).inspected,true);assert.equal(E.buy(s,[c],4,'cash'),null);assert.deepEqual(s.inventory[0].findings,a.findings);assert.equal(s.inventory[0].km,a.km);s.day++;assert.equal(E.listing(s,c).inspected,false);});
