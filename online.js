@@ -48,7 +48,7 @@ document.addEventListener('submit',async event=>{
     const session=await cloudRequest(mode==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email:d.get('email'),password:d.get('password')});
     form.reset();
     if(!session.access_token){onlineStatus('Confira seu e-mail para confirmar a conta. Depois entre aqui.');return;}
-    await activateAccount(session);complete('Conta conectada.');location.hash=state.started?'dashboard':'settings';if(!state.started&&!$('#welcome').open)$('#welcome').showModal();
+    await activateAccount(session);complete('Conta conectada.');location.hash=state.started?'dashboard':'account';if(!state.started&&!$('#welcome').open)$('#welcome').showModal();
   }catch(e){onlineSession=null;storeSession();onlineStatus(e.message);}finally{onlineBusy=false;}
 });
 document.addEventListener('click',async event=>{
@@ -61,8 +61,7 @@ document.addEventListener('click',async event=>{
         box.innerHTML=rows.length?rows.map(r=>{const c=car(r.car_id);return '<p><b>'+esc(c?c.brand+' '+c.name:'Veículo '+r.car_id)+'</b> · Lance inicial '+money(Number(r.opening_bid))+' · Encerra '+esc(new Date(r.ends_at).toLocaleString('pt-BR'))+'</p>';}).join(''):'Nenhum lote publicado.';
       }catch(e){box.textContent=e.message;}
     }else if(b.dataset.online==='sync'){
-      const result=await cloudRequest('/rest/v1/rpc/patio_save',{p_state:state,p_revision:cloudVersion,p_company:state.company,p_worth:E.worth(state,catalog)},await token());
-      cloudVersion=result;onlineStatus('Progresso salvo na nuvem.');save();
+      await saveCloud(true);
     }else if(b.dataset.online==='rank'){
       const rows=await cloudRequest('/rest/v1/rpc/patio_ranking',{},await token());
       $('#online-ranking').innerHTML='<h3>Top 50 online · demonstrativo</h3><p>Valores informados pelo navegador.</p><ol>'+rows.map(r=>`<li>${esc(r.company)} · ${money(r.worth)}</li>`).join('')+'</ol>';
@@ -71,6 +70,6 @@ document.addEventListener('click',async event=>{
     }
   }catch(e){onlineStatus(e.message);}finally{onlineBusy=false;}
 });
-document.querySelector('#welcome-online').addEventListener('click',()=>{$('#welcome').close();location.hash='settings';});
+document.querySelector('#welcome-online').addEventListener('click',()=>{$('#welcome').close();accountMode='signup';location.hash='account';});
 document.addEventListener('click',()=>{const p=$('#welcome-balance');if(p&&onlineSession)p.textContent='Sua conta começa com R$ 500 mil e três carros no pátio. Escolha o nome da concessionária.';});
 

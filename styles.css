@@ -84,3 +84,9 @@ input.price-range::-webkit-slider-thumb{appearance:none;width:24px;height:24px;m
 .negotiation-panel{top:100px}
 @media(max-width:600px){.negotiation-panel{top:80px}}
 .photo-year-note{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.account-panel{max-width:560px}
+.account-tabs{display:flex;gap:8px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.account-panel form{display:grid;gap:16px;margin-top:20px}
+.account-panel form .button{justify-self:start}
+.account-panel p[role=status]:empty{display:none}
+.account-panel :focus-visible{outline:3px solid #568ecb;outline-offset:3px}

@@ -13,16 +13,17 @@ Nenhuma publicação foi feita automaticamente. O jogo local funciona sem Supaba
 ## Configurar Supabase
 
 1. Crie um projeto no Supabase e habilite autenticação por e-mail em **Authentication**.
-2. No **SQL Editor**, execute `supabase-schema.sql`. O arquivo cria as tabelas, políticas de acesso e funções de salvamento e ranking demonstrativo.
+2. No **SQL Editor**, execute `supabase-schema.sql` e depois `ranking-update.sql`. A segunda consulta cria o ranking online vazio e mantém as carreiras existentes.
 3. Em **Authentication → URL Configuration**, configure o endereço do jogo como Site URL e redirecionamento permitido.
 4. Edite `supabase-config.js` com a URL do projeto e a chave **publishable** ou **anon**. Chaves secretas e service_role nunca devem ser colocadas no navegador ou no GitHub.
-5. Abra o jogo publicado e entre em **Configurações → Conta online**. Crie uma conta, confirme o e-mail se necessário e entre. A carreira de conta começa com R$ 500 mil e fica separada da carreira local.
-6. Use **Salvar na nuvem** para enviar o progresso. Ao entrar em outro dispositivo, a carreira salva é carregada. Em caso de conflito, entre novamente para carregar a revisão mais recente.
+5. Abra **Minha conta** no menu. Crie uma conta, confirme o e-mail e entre. A carreira de conta começa com R$ 500 mil e fica separada da carreira local.
+6. O jogo salva alterações na nuvem após 15 segundos de inatividade. Você também pode usar **Salvar na nuvem**. Em caso de conflito, entre novamente para carregar a revisão mais recente.
 
 ## Estado da integração
 
 - Contas e salvamento usam Supabase Auth e funções do banco. Cada jogador só pode consultar sua própria carreira.
-- O ranking online é demonstrativo e recebe patrimônio calculado no navegador. Ele ainda não serve para competição com proteção contra trapaças.
+- O ranking mostra até 50 contas com e-mail confirmado após salvarem a carreira. A tela consulta o banco a cada 30 minutos e oferece atualização manual. Empresas fictícias do jogo ficam de fora.
+- O patrimônio ainda é calculado no navegador e pode ser adulterado. Para uma competição resistente a fraudes, implemente validação da economia no servidor. Ative a proteção CAPTCHA no Supabase Auth para reduzir cadastros automatizados. Contas suspeitas podem ser bloqueadas pela tabela administrativa `patio_ranking_exclusions`.
 - A estrutura de lotes e histórico de lances está preparada no SQL. O jogo permite consultar lotes publicados; lances reais ainda exigem saldo e transações validados no servidor. A tela de demonstração local continua separada.
 - Para produção, implemente a economia autoritativa, reserva e devolução de saldo, validação de lances e liquidação pelo relógio do servidor. O banco bloqueia escrita direta de lotes e lances por jogadores.
 
@@ -42,7 +43,7 @@ Abra **Leilões → Consultar lotes**. O exemplo publica apenas a consulta do lo
 
 - `assets/` contém fotos, créditos e ícones. As licenças e fontes ficam em `assets/credits.json`.
 - `engine.js`, `negotiation.js` e `sales-ui.js` controlam o jogo e as negociações.
-- `online.js`, `supabase-config.js` e `supabase-schema.sql` concentram a integração online.
+- `online.js`, `community.js`, `supabase-config.js`, `supabase-schema.sql` e `ranking-update.sql` concentram a integração online.
 - A economia, os compradores e os diagnósticos são fictícios. O valor de mercado do jogo varia sobre a referência FIPE disponível ou estimativa identificada.
 - Fotos podem representar outra versão ou ano, com avisos na ficha.
 
