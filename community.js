@@ -25,19 +25,19 @@ setInterval(()=>{if(onlineSession)saveCloud(false);},RANK_INTERVAL);
 window.addEventListener('online',()=>{if(onlineSession)queueCloudSave();});
 function liveRanking(){
   const rows=rankCache||[];
-  return `${heading('Ranking das concessionárias.','Top 50 de contas com e-mail confirmado, por patrimônio.',false)}
+  return `${heading('Ranking das concessionárias.','Top 50 de perfis e contas, por patrimônio.',false)}
   <section class="panel"><div class="panel-title"><h2>Top 50 · Patrimônio</h2><span class="badge">Online</span></div>
   <p class="hint">Atualização automática a cada 30 minutos enquanto esta página estiver aberta. Empresas fictícias do jogo não participam.</p>
-  <div class="flow-actions"><button class="button" data-rank-refresh ${rankLoading?'disabled':''}>Atualizar agora</button><a class="button" href="#account">Minha conta</a></div>
+  <div class="flow-actions"><button class="button" data-rank-refresh ${rankLoading?'disabled':''}>Atualizar agora</button><a class="button" href="#profile">Meu perfil</a></div>
   <p role="status" aria-live="polite">${rankLoading?'Consultando ranking…':rankError?esc(rankError):rankFetched?'Atualizado às '+new Date(rankFetched).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</p>
-  ${rows.length?`<div class="table-scroll"><table><thead><tr><th>Posição</th><th>Concessionária</th><th>Patrimônio</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="rank">${String(i+1).padStart(2,'0')}</td><td><strong>${esc(r.company)}</strong></td><td>${money(Number(r.worth))}</td></tr>`).join('')}</tbody></table></div>`:
-  !rankLoading&&!rankError?'<div class="empty"><h2>Ranking zerado</h2><p>As contas elegíveis aparecem após salvar a carreira online.</p></div>':''}</section>`;
+  ${rows.length?`<div class="table-scroll"><table><thead><tr><th>Posição</th><th>Jogador</th><th>Concessionária</th><th>Patrimônio</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="rank">${String(i+1).padStart(2,'0')}</td><td>${esc(r.player_name)}</td><td><strong>${esc(r.company)}</strong></td><td>${money(Number(r.worth))}</td></tr>`).join('')}</tbody></table></div>`:
+  !rankLoading&&!rankError?'<div class="empty"><h2>Ranking zerado</h2><p>Crie um perfil para participar.</p></div>':''}</section>`;
 }
 async function refreshRanking(){
   if(rankLoading)return;
   if(!cloudReady()){rankError='Conexão online indisponível.';return;}
   rankLoading=true;rankError='';if(route==='ranking')render();
-  try{rankCache=await cloudRequest('/rest/v1/rpc/patio_ranking',{},onlineSession?await token():undefined);rankFetched=Date.now();}
+  try{rankCache=await cloudRequest('/rest/v1/rpc/patio_public_ranking',{});rankFetched=Date.now();}
   catch(e){rankError='Não foi possível atualizar o ranking. Confira a conexão e tente novamente.';}
   finally{rankLoading=false;if(route==='ranking')render();}
 }

@@ -36,7 +36,7 @@ function onlinePanel(){
 }
 function onlineStatus(message){const el=$('#online-status');if(el)el.textContent=message;else toast(message);}
 function mountOnlineAuctions(){
-  if(route!=='auctions')return;
+  if(route!=='auctions'||!onlineSession)return;
   const panel=document.createElement('section');panel.className='panel';
   panel.innerHTML='<h2>Leilões do servidor</h2><p>Consulte os lotes publicados no Supabase. Lances reais aguardam a validação financeira no servidor.</p><button class="button" data-online="lots" '+(cloudReady()?'':'disabled')+'>Consultar lotes</button><div id="online-lots" role="status"></div>';
   $('#main').append(panel);
