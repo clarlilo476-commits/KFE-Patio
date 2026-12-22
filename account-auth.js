@@ -41,8 +41,9 @@ function accountView(){
       <button class="button primary">${recover?'Salvar nova senha':'Finalizar cadastro'}</button></form>`;
     }
   }
+  const google=!onlineSession&&accountMode!=='recover'?`<div class="google-access"><button type="button" class="button google-button" data-google-login ${cloudReady()?'':'disabled'}><span class="google-mark" aria-hidden="true">G</span> Continuar com Google</button><small>Entre ou crie sua conta com sua conta Google. Novas contas começam com R$ 500 mil.</small><div class="google-divider">ou use e-mail e senha</div></div>`:'';
   return `${heading('Sua conta online.','Acesse sua carreira na nuvem e participe do ranking.',false)}
-    <section class="panel account-panel">${content}<p id="online-status" role="status" aria-live="polite"></p></section>`;
+    <section class="panel account-panel">${google}${content}<p id="online-status" role="status" aria-live="polite"></p></section>`;
 }
 function temporaryPassword(){
   const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);

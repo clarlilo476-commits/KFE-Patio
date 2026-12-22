@@ -90,3 +90,9 @@ input.price-range::-webkit-slider-thumb{appearance:none;width:24px;height:24px;m
 .account-panel form .button{justify-self:start}
 .account-panel p[role=status]:empty{display:none}
 .account-panel :focus-visible{outline:3px solid #568ecb;outline-offset:3px}
+.google-access{display:grid;gap:.65rem;margin-bottom:1.25rem}
+.google-button{display:flex;align-items:center;justify-content:center;gap:.75rem;min-height:46px;font-weight:700}
+.google-mark{font:700 1.3rem Arial,sans-serif;color:#4285f4}
+.google-access small{color:var(--muted,#65736e)}
+.google-divider{display:flex;align-items:center;gap:.75rem;font-size:.8rem;opacity:.7}
+.google-divider::before,.google-divider::after{content:"";height:1px;background:currentColor;opacity:.35;flex:1}
