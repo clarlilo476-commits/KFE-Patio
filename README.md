@@ -16,8 +16,8 @@ Nenhuma publicação foi feita automaticamente. O jogo local funciona sem Supaba
 2. No **SQL Editor**, execute `supabase-schema.sql` e depois `ranking-update.sql`. A segunda consulta cria o ranking online vazio e mantém as carreiras existentes.
 3. Em **Authentication → URL Configuration**, configure o endereço do jogo como Site URL e redirecionamento permitido.
 4. Edite `supabase-config.js` com a URL do projeto e a chave **publishable** ou **anon**. Chaves secretas e service_role nunca devem ser colocadas no navegador ou no GitHub.
-5. Em **Authentication → Emails**, configure SMTP próprio ou um plano que permita editar os modelos. Em **Confirm sign up** e **Reset password**, use o conteúdo de `email-otp-template.html`, preservando `{{ .Token }}`. Mantenha a confirmação de e-mail habilitada e o código com 6 dígitos.
-6. Abra **Minha conta** no menu. Informe o e-mail, digite o código recebido e crie sua senha. A carreira de conta começa com R$ 500 mil e fica separada da carreira local.
+5. O jogo aceita a confirmação pelo botão do e-mail padrão do Supabase. Configure a **Site URL** com o endereço publicado do jogo. Para enviar números, configure SMTP próprio, um hook de envio ou um plano que permita editar os modelos. Em **Confirm sign up** e **Reset password**, use `email-otp-template.html`, preservando `{{ .Token }}`.
+6. Abra **Minha conta**. Informe o e-mail, confirme pelo botão recebido ou digite o código e crie sua senha. A carreira de conta começa com R$ 500 mil e fica separada da carreira local.
 7. O jogo salva alterações na nuvem após 15 segundos de inatividade. Você também pode usar **Salvar na nuvem**. Em caso de conflito, entre novamente para carregar a revisão mais recente.
 
 ## Estado da integração

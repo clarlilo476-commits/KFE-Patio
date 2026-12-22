@@ -81,5 +81,13 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.tar
 window.addEventListener('hashchange',navigate);
 window.addEventListener('storage',e=>{if(e.key===KEY)toast('O progresso mudou em outra aba. Recarregue esta página antes de continuar.');});
 $('#welcome').addEventListener('cancel',e=>e.preventDefault());
-initializeOnline().then(()=>maybeTutorial());navigate();if(!state.started)$('#welcome').showModal();
+const authReturn=takeAuthReturn();
+navigate();
+if(authReturn){
+  if($('#welcome').open)$('#welcome').close();
+  finishAuthReturn(authReturn);
+}else{
+  initializeOnline().then(()=>maybeTutorial());
+  if(!state.started)$('#welcome').showModal();
+}
 

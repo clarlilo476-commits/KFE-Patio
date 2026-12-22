@@ -7,12 +7,12 @@ const crypto=require('node:crypto').webcrypto;
 function setup(){
   const listeners={},requests=[];
   const context=vm.createContext({
-    crypto,Uint8Array,Date,Array,Promise,Error,console,
+    crypto,Uint8Array,Date,Array,Promise,Error,console,URLSearchParams,
     document:{addEventListener:(type,fn)=>listeners[type]=fn,querySelector:()=>null},
     setInterval:()=>{},accountMode:'signup',onlineBusy:false,onlineSession:null,
     cloudReady:()=>true,onlineStatus:()=>{},render:()=>{},complete:()=>{},
     activateAccount:async s=>{context.activated=s;},
-    location:{hash:''},state:{started:true},$:()=>({open:false,showModal(){}}),
+    location:{hash:'',pathname:'/KFE-Patio/',search:''},history:{replaceState(){}},state:{started:true},$:()=>({open:false,showModal(){}}),
     FormData:class{constructor(form){this.values=form.values;}get(k){return this.values[k];}},
     cloudRequest:async(path,body,token,method)=>{
       requests.push({path,body,token,method});
@@ -42,6 +42,13 @@ test('cadastro pede código antes de definir a senha',async()=>{
   assert.equal(t.requests[2].method,'PUT');
   assert.equal(t.requests[2].token,'verified');
   assert.equal(t.context.activated.user.id,'user');
+});
+test('retorno remove tokens da URL e reconhece erros de confirmação',()=>{
+  const t=setup();
+  t.context.location.hash='#error=access_denied&error_code=otp_expired';
+  const result=t.run('takeAuthReturn()');
+  assert.equal(result.error,'access_denied');
+  assert.equal(result.access,null);
 });
 test('código inválido não avança e recuperação usa tipo próprio',async()=>{
   const t=setup();
