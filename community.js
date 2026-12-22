@@ -1,28 +1,52 @@
 'use strict';
 let accountMode='signup',rankCache=null,rankFetched=0,rankLoading=false,rankError='';
 const RANK_INTERVAL=30*60*1000;
-let cloudTimer,cloudSaving=false,lastCloudSnapshot='';
+let cloudTimer,cloudSaving=false,lastCloudSnapshot='',cloudPromise=null,cloudError='';
+function syncKey(uid=onlineSession?.user.id){return 'patio-sync-'+uid;}
+function readSync(uid){try{return JSON.parse(localStorage.getItem(syncKey(uid))||'null');}catch{return null;}}
+function writeSync(dirty){
+  if(!onlineSession)return;
+  try{localStorage.setItem(syncKey(),JSON.stringify({revision:cloudVersion,dirty}));}catch{}
+}
+function cloudPending(){return !!onlineSession&&!!state?.started&&JSON.stringify(state)!==lastCloudSnapshot;}
+function showCloudStatus(){
+  const label=document.querySelector('#save-state');
+  if(label&&onlineSession)label.textContent=cloudSaving?'Salvando na nuvem…':cloudError?'Cópia neste navegador · '+cloudError:cloudPending()?'Salvo neste navegador · Sincronização pendente':'Progresso salvo na nuvem';
+  const career=document.querySelector('.career');
+  if(career)career.innerHTML=onlineSession?'<span class="status-dot"></span> Conta conectada <small>Salvamento automático na nuvem</small>':'<span class="status-dot"></span> Carreira local <small>Seu progresso fica neste navegador</small>';
+}
 function queueCloudSave(){
   if(!onlineSession||!state?.started)return;
-  clearTimeout(cloudTimer);
-  cloudTimer=setTimeout(()=>saveCloud(false),15000);
+  writeSync(cloudPending());showCloudStatus();
+  // A timer already running is not postponed by continuous play.
+  if(!cloudTimer&&cloudPending())cloudTimer=setTimeout(()=>{cloudTimer=null;saveCloud(false);},2000);
 }
 async function saveCloud(notifyUser=false){
-  if(!onlineSession||!state?.started||cloudSaving)return;
+  if(!onlineSession||!state?.started)return true;
+  if(cloudPromise){await cloudPromise;return cloudError?false:saveCloud(notifyUser);}
+  clearTimeout(cloudTimer);cloudTimer=null;
   const snapshot=JSON.stringify(state),uid=onlineSession.user.id;
-  if(snapshot===lastCloudSnapshot){if(notifyUser)onlineStatus('Progresso já salvo na nuvem.');return;}
-  cloudSaving=true;
-  try{
+  if(snapshot===lastCloudSnapshot){if(notifyUser)onlineStatus('Progresso já salvo na nuvem.');return true;}
+  cloudSaving=true;cloudError='';writeSync(true);showCloudStatus();
+  cloudPromise=(async()=>{try{
     const result=await cloudRequest('/rest/v1/rpc/patio_save',
       {p_state:JSON.parse(snapshot),p_revision:cloudVersion,p_company:state.company,p_worth:E.worth(state,catalog)},await token());
-    if(onlineSession?.user.id!==uid)return;
-    cloudVersion=result;lastCloudSnapshot=snapshot;
+    if(onlineSession?.user.id!==uid)return false;
+    cloudVersion=result;lastCloudSnapshot=snapshot;writeSync(cloudPending());
     if(notifyUser)onlineStatus('Progresso salvo na nuvem.');
-  }catch(e){if(notifyUser)onlineStatus(e.message);}
-  finally{cloudSaving=false;if(onlineSession&&JSON.stringify(state)!==snapshot)queueCloudSave();}
+    return true;
+  }catch(e){cloudError='Envio pendente. Tentaremos novamente.';if(notifyUser)onlineStatus('O progresso está guardado neste navegador. '+e.message);return false;}
+  finally{cloudSaving=false;showCloudStatus();}})();
+  let ok;
+  try{ok=await cloudPromise;}finally{cloudPromise=null;}
+  if(cloudPending()&&!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;saveCloud(false);},ok?2000:10000);
+  if(ok&&notifyUser&&cloudPending())return saveCloud(true);
+  return ok;
 }
-setInterval(()=>{if(onlineSession)saveCloud(false);},RANK_INTERVAL);
-window.addEventListener('online',()=>{if(onlineSession)queueCloudSave();});
+setInterval(()=>{if(onlineSession)saveCloud(false);},30000);
+window.addEventListener('online',()=>{if(onlineSession)saveCloud(false);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&onlineSession)saveCloud(false);});
+window.addEventListener('beforeunload',e=>{if(cloudPending()){e.preventDefault();e.returnValue='';}});
 function liveRanking(){
   const rows=rankCache||[];
   return `${heading('Ranking das concessionárias.','Top 50 de perfis e contas, por patrimônio.',false)}

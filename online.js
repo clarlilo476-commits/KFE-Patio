@@ -5,7 +5,7 @@ const cloudReady=()=>/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cloudConfig
 const localCareerKey='patio-save-v1';
 function careerKey(){return onlineSession?'patio-account-'+onlineSession.user.id:localCareerKey;}
 async function cloudRequest(path,body,token,method='POST'){
-  const response=await fetch(cloudConfig.url.replace(/\/$/,'')+path,{method,headers:{apikey:cloudConfig.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  const response=await fetch(cloudConfig.url.replace(/\/$/,'')+path,{signal:AbortSignal.timeout(20000),method,headers:{apikey:cloudConfig.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
   const raw=await response.text();const data=raw?JSON.parse(raw):{};if(!response.ok)throw Error(data.msg||data.message||data.error_description||'Falha na conexão.');return data;
 }
 function storeSession(){try{if(onlineSession)sessionStorage.setItem('patio-session',JSON.stringify(onlineSession));else sessionStorage.removeItem('patio-session');}catch{}}
@@ -19,9 +19,11 @@ function activateCareer(s){state=s;Object.defineProperty(state,'_catalog',{value
 async function activateAccount(session){
   onlineSession=session;storeSession();
   const access=await token(),rows=await cloudRequest('/rest/v1/patio_careers?select=state,revision&user_id=eq.'+encodeURIComponent(session.user.id),undefined,access,'GET');
-  const row=rows[0];cloudVersion=row?.revision||0;
+  const row=rows[0],pending=readSync(session.user.id);cloudVersion=row?.revision||0;
   const cached=loadLocal(careerKey());
-  let next=row?.state&&validSave(row.state)?row.state:cached;
+  let next=pending?.dirty&&cached?cached:row?.state&&validSave(row.state)?row.state:cached;
+  if(pending?.dirty&&cached&&JSON.stringify(cached)!==JSON.stringify(row?.state))cloudVersion=pending.revision;
+  lastCloudSnapshot=row?.state?JSON.stringify(row.state):'';cloudError='';
   if(!next){next=E.create(catalog);next.cash=500000;next.initialWorth=E.worth(next,catalog);next.history=[{day:1,value:next.initialWorth}];}
   activateCareer(next);const welcomeText=$('#welcome-balance');if(welcomeText)welcomeText.textContent='Sua conta começa com R$ 500 mil e três carros no pátio. Escolha o nome da concessionária.';save();if($('#welcome').open&&state.started)$('#welcome').close();
 }
@@ -66,6 +68,8 @@ document.addEventListener('click',async event=>{
       const rows=await cloudRequest('/rest/v1/rpc/patio_ranking',{},await token());
       $('#online-ranking').innerHTML='<h3>Top 50 online · demonstrativo</h3><p>Valores informados pelo navegador.</p><ol>'+rows.map(r=>`<li>${esc(r.company)} · ${money(r.worth)}</li>`).join('')+'</ol>';
     }else if(b.dataset.online==='logout'){
+      save();
+      if(!await saveCloud(true)){onlineStatus('Não foi possível enviar tudo à nuvem. Sua cópia continua neste navegador. Reconecte-se e tente sair novamente.');return;}
       await cloudRequest('/auth/v1/logout',{},await token());onlineSession=null;cloudVersion=0;storeSession();activateCareer(loadLocal(localCareerKey)||E.create(catalog));complete('Você saiu da conta.');location.hash='dashboard';if(!state.started&&!$('#welcome').open)$('#welcome').showModal();
     }
   }catch(e){onlineStatus(e.message);}finally{onlineBusy=false;}
