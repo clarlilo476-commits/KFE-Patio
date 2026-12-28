@@ -5,7 +5,7 @@ const moduleRoot=typeof Deno==='undefined'?'../':'./';
 for (const file of [
   'catalog.js','catalog-extra.js','catalog-expansion.js',
   'assets-data.js','moderation.js','customers.js','engine.js','employees.js',
-  'market.js','facilities.js','reputation.js','negotiation.js'
+  'market.js','facilities.js','reputation.js','negotiation.js','anti-gustavo.js'
 ]) await import(moduleRoot+file);
 
 const E=globalThis.GameEngine;
@@ -14,6 +14,7 @@ const F=globalThis.FacilitySystem;
 const Employees=globalThis.EmployeeSystem;
 const Reputation=globalThis.PatioReputation;
 const N=globalThis.Negotiation;
+const Anti=globalThis.AntiGustavo;
 const assets={...(globalThis.ASSET_DATA||{}),...(globalThis.EXPANSION_ASSETS||{})};
 export const catalog=globalThis.CATALOG.concat(globalThis.EXTRA_CATALOG||[],globalThis.EXPANSION_CATALOG||[]).map(c=>{
   const f=assets[c.id]?.fipe;
@@ -75,6 +76,8 @@ export function applyCareerAction(original,action,p={}){
     case 'buy':err(E.buy(s,catalog,Number(p.carId),p.plan));break;
     case 'marketBuy':err(M.purchase(s,catalog,Number(p.carId),p.source,p.plan,p.shipping,p.key));break;
     case 'accept':err(E.accept(s,catalog,String(p.offerId)));break;
+    case 'paymentDecision':err(Anti.paymentDecision(s,catalog,String(p.offerId),p.accept===true));break;
+    case 'testDrive':err(Anti.testDrive(s,catalog,String(p.offerId),p.accept===true));break;
     case 'commission':err(M.commission(s,catalog,String(p.leadId)));break;
     case 'suggest':{
       const result=globalThis.CustomerSystem.suggest(s,catalog,String(p.leadId),String(p.uid),E);

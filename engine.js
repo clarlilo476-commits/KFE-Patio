@@ -41,7 +41,7 @@ function generateOffers(s,cat){
   for(const item of ordered){
     const c=cat.find(c=>c.id===item.carId);if(!c)continue;
     const active=s.offers.filter(o=>o.uid===item.uid).length;
-    const fair=market(s,c,item),rep=(s.reputation??65),demand=clamp((.78-(item.price/fair-1)*2.2)*(rep>=80?1.12:rep<40?.72:1),.03,.95);
+    const fair=market(s,c,item),rep=(s.reputation??65),promotion=root.PatioReputation?.campaignBonus(s,c.category)||0,demand=clamp((.78-(item.price/fair-1)*2.2)*(rep>=80?1.12:rep<40?.72:1)*(1+promotion),.03,.95);
     const slots=s.day===1?Math.max(0,1-active):Math.min(2,4-active);
     for(let j=0;j<slots&&arrivals<8;j++){
       if(s.day>1&&random(s)>demand*(j===0?1:.55))continue;

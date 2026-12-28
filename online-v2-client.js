@@ -47,6 +47,8 @@ if(window.PATIO_ONLINE_V2){
   else if(a==='documents'){action='documents';payload={uid:id};}
   else if(a==='unlist'){action='unlist';payload={uid:id};}
   else if(a==='accept'){action='accept';payload={offerId:id};}
+  else if(a==='test-drive'){action='testDrive';payload={offerId:id,accept:button.dataset.choice==='accept'};}
+  else if(a==='payment-decision'){action='paymentDecision';payload={offerId:id,accept:button.dataset.choice==='accept'};}
   else if(a==='reject'){action='reject';payload={offerId:id};}
   else if(a==='credit-check'){action='creditCheck';payload={offerId:id};}
   else if(a==='hire'){action='hire';payload={employeeId:id};}
@@ -67,10 +69,10 @@ if(window.PATIO_ONLINE_V2){
   const receipt=a==='accept'?(()=>{const o=state.offers.find(o=>o.id===id),i=o&&item(o.uid),c=i&&car(i.carId);if(!o||!c)return null;const t=E.saleTerms(o,c);return{name:o.name,c,price:o.price,netCash:t.netCash,remaining:t.remaining,margin:E.round(o.price-i.cost-t.costs),type:o.type,tradeValue:o.tradeValue};})():null;
   sendCareerAction(action,payload,()=>{
    if(['buy','market-buy'].includes(a)){playSound('buy');const c=car(id);if(c&&a==='buy')showPurchase(c);}
-   else if(a==='accept'&&receipt){playSound('sale');showSale(receipt);}
+   else if(a==='accept'&&receipt){if(state.offers.some(o=>o.id===id&&o.paymentRequest))toast('O cliente pediu para pagar depois. Decida se entrega o carro.');else{playSound('sale');showSale(receipt);}}
+   else if(a==='payment-decision'&&payload.accept){playSound('sale');toast('Veículo entregue a crédito. Acompanhe o pagamento nos próximos dias.');}
    else if(a==='advance'&&state.offers.length)playSound('proposal');
    else if(a==='ask-client'||a==='answer-docs')playSound('reply');
-   toast('Mudança salva no servidor.');
   });
  },true);
  document.addEventListener('submit',event=>{

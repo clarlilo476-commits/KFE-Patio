@@ -29,7 +29,7 @@ function listing(s,c,source=s.marketSource||c.category,now=Date.now()){
  if((s.reputation||65)<40&&certified)price*=1.08;
  price=E.round(price);
  return {key,inspectionKey:key,inspected:s.inspected.includes(key),cycle,source,price,km,condition,problem,docs,reviewed,findings,
- available:allowed(c,source)&&!s.marketBought[key]&&rand(0)>(source==='imported'?.025:source==='manufacturer'?.12:.27)&&!((s.reputation||65)<20&&certified&&rand(12)<.45)&&!((s.reputation||65)<40&&certified&&rand(13)<.22),expires:(cycle+1)*PERIOD};
+ available:allowed(c,source)&&!s.marketBought[key]&&rand(0)>(source==='imported'?.025:source==='manufacturer'?.12:source==='sport'?.70:.27)&&!((s.reputation||65)<20&&certified&&rand(12)<.45)&&!((s.reputation||65)<40&&certified&&rand(13)<.22),expires:(cycle+1)*PERIOD};
 }
 function quote(s,c,source,shipping='sea',now=Date.now()){
  const lot=listing(s,c,source,now),imported=source==='imported';

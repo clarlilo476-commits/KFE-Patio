@@ -11,8 +11,8 @@ function ensure(s,cat){s.customers??={};s.leads??=[];for(const o of s.offers)rec
 if(s.leadDay===s.day)return;
 s.leadDay=s.day;
 s.leads=s.leads.filter(l=>l.expires>=s.day&&!l.closed);
-const h=hash(s.company+'-'+s.day+'-'+s.seed),count=s.reputation>=95?4:s.reputation>=80?3:s.reputation<40?1:2;
-for(let j=0;j<count;j++){const c=cat[(h+j*17)%cat.length],n=j===1?name((hash('cliente'+h+'-0')%1000000)/1000000):name((hash('cliente'+h+'-'+j)%1000000)/1000000),id='lead-'+s.day+'-'+j;if(!c||s.leads.some(l=>l.id===id))continue;s.leads.push({id,name:n,carId:c.id,expires:s.day+3,attempts:0});record(s,n);}
+const h=hash(s.company+'-'+s.day+'-'+s.seed),boost=root.PatioReputation?.campaignBonus(s,'popular')||root.PatioReputation?.campaignBonus(s,'sport')||0,count=(s.reputation>=95?4:s.reputation>=80?3:s.reputation<40?1:2)+(boost>=.5?2:boost>0?1:0),pool=s.campaign?.tier==='premium'&&s.campaign.until>s.day?cat.filter(c=>c.category==='sport'):cat;
+for(let j=0;j<count;j++){const c=pool[(h+j*17)%pool.length],n=j===1?name((hash('cliente'+h+'-0')%1000000)/1000000):name((hash('cliente'+h+'-'+j)%1000000)/1000000),id='lead-'+s.day+'-'+j;if(!c||s.leads.some(l=>l.id===id))continue;s.leads.push({id,name:n,carId:c.id,expires:s.day+3,attempts:0});record(s,n);}
 }
 function suggest(s,cat,id,uid,E){const l=s.leads?.find(x=>x.id===id),it=s.inventory.find(x=>x.uid===uid&&x.listed),c=cat.find(x=>x.id===it?.carId),wanted=cat.find(x=>x.id===l?.carId);
 if(!l||l.closed||l.expires<s.day||!it||!c||l.attempts>=3||s.offers.some(o=>o.uid===uid))return {error:'Alternativa indisponível. Escolha um veículo anunciado sem proposta aberta.'};

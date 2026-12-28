@@ -27,6 +27,7 @@
 .lot-meta{display:grid;justify-items:end;gap:4px;font-size:10px;color:var(--muted)}
 .detail-grid .car-trend{margin-left:0}
 .deal-response{margin:0 0 16px;padding:11px 13px;border-left:3px solid var(--blue);border-radius:7px;background:color-mix(in srgb,var(--blue) 12%,var(--surface,#fff));font-size:12px;line-height:1.5}
+.market-lock-reason,.payment-request,.test-drive-request{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:12px;line-height:1.5}.lot-locked{border:2px solid #b58a2b}.market-lock-reason{border-color:#b58a2b;color:#72510b}.payment-request{border-color:var(--red)}.test-drive-request button,.payment-request button{margin:7px 6px 0 0}
 .shipment-panel{margin-top:28px}.shipment-row{display:flex;gap:18px;align-items:center;border-top:1px solid var(--line);padding:18px 0}.shipment-row img{width:120px;height:76px;object-fit:cover;border-radius:8px}.shipment-row>div{flex:1}.shipment-row p{margin:6px 0}.shipment-row progress{width:100%;max-width:300px;accent-color:var(--green)}
 .market-purchase label{display:block;margin:16px 0}.market-purchase select{width:100%}.market-purchase .info-row{gap:14px}
 .second-photo{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px}.second-photo summary{cursor:pointer;font-weight:600;padding:6px}.second-photo img{width:100%;height:auto;border-radius:8px;margin-top:14px}
