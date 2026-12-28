@@ -76,7 +76,8 @@ begin
  end if;
  if exists(select 1 from public.patio_careers_v2 c
            where c.user_id in (first_user,second_user)
-             and coalesce((c.state->>'adminModified')::boolean,false)) then
+             and coalesce((c.state->>'adminModified')::boolean,false)
+             and not exists(select 1 from private.patio_admin_accounts a where a.user_id=c.user_id)) then
   raise exception 'Carreira ajustada pelo administrador não participa de leilões ou trocas entre jogadores.';
  end if;
  return new;
