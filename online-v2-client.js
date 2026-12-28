@@ -72,6 +72,7 @@ if(window.PATIO_ONLINE_V2){
    else if(a==='accept'&&receipt){if(state.offers.some(o=>o.id===id&&o.paymentRequest))toast('O cliente pediu para pagar depois. Decida se entrega o carro.');else{playSound('sale');showSale(receipt);}}
    else if(a==='payment-decision'&&payload.accept){playSound('sale');toast('Veículo entregue a crédito. Acompanhe o pagamento nos próximos dias.');}
    else if(a==='advance'&&state.offers.length)playSound('proposal');
+   else if(action==='facilityExpand'&&state.facility?.expansions===3)toast('Segundo andar liberado! Organize os veículos nos dois pisos da concessionária.');
    else if(a==='ask-client'||a==='answer-docs')playSound('reply');
   });
  },true);
