@@ -27,6 +27,8 @@ render=function(){
  const chatIndex=nav.findIndex(entry=>entry[0]==='chat'),rankIndex=nav.findIndex(entry=>entry[0]==='ranking');
  if(chatIndex>=0&&rankIndex>=0&&chatIndex>rankIndex){const [chatEntry]=nav.splice(chatIndex,1);nav.splice(nav.findIndex(entry=>entry[0]==='ranking'),0,chatEntry);}
  originalAdminRender();
+ const settingsButton=document.querySelector('.settings-button');
+ if(settingsButton){if(['settings','patches','account','profile','support','admin'].includes(route))settingsButton.setAttribute('aria-current','page');else settingsButton.removeAttribute('aria-current');}
  if(state.adminModified){
   if(route!=='admin')document.querySelector('#main')?.insertAdjacentHTML('afterbegin','<div class="admin-banner" role="status"><b>Conta do criador</b><span>Sua concessionária participa do ranking. Trocas e lances ficam desativados após ajustes.</span><a href="#admin">Abrir painel</a></div>');
  }
@@ -37,3 +39,4 @@ const dealershipInventoryView=views.inventory,dealershipFacilityView=views.facil
 const dealershipPages=active=>`<div class="settings-tabs dealership-pages" aria-label="Páginas da concessionária"><a class="button ${active==='inventory'?'primary':''}" href="#inventory" ${active==='inventory'?'aria-current="page"':''}>Veículos do pátio</a><a class="button ${active==='facilities'?'primary':''}" href="#facilities" ${active==='facilities'?'aria-current="page"':''}>Estrutura e oficina</a></div>`;
 views.inventory=()=>dealershipPages('inventory')+dealershipInventoryView();
 views.facilities=()=>dealershipPages('facilities')+dealershipFacilityView();
+render();

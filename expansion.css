@@ -96,4 +96,25 @@ select{appearance:none;padding-right:35px;background-image:url("data:image/svg+x
 
 
 @media(max-width:600px){.sidebar.mobile-open{max-height:none;overflow:visible}.sidebar.mobile-open nav{gap:0;padding:6px}.sidebar.mobile-open .nav-link{padding:8px;min-height:34px}.sidebar.mobile-open .side-bottom{padding-bottom:6px}}
+.site-header{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 5px 20px #102b1910}
+.workspace{margin-left:0}
+.site-header .topbar{height:72px;max-width:1600px;margin:auto;border:0;padding:0 36px;gap:20px}
+.site-header .brand{display:flex;font-size:28px;letter-spacing:-1.5px;padding:0;white-space:nowrap}
+.site-header .brand-icon{width:36px;height:36px;border-radius:10px;font-size:26px}
+.top-company{display:flex;align-items:center;gap:9px;min-width:0;max-width:190px;color:var(--muted);font-size:12px}
+.top-company .avatar{width:32px;height:32px}
+.top-company #company-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site-header .top-money{margin-left:auto;gap:24px}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.top-actions .icon-button{width:40px;height:40px;border-radius:10px;display:inline-grid;place-items:center}
+.top-actions .settings-button[aria-current=page]{background:var(--soft);color:var(--green)}
+.top-navigation{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 8px;max-width:1600px;margin:0 auto;padding:4px 36px 10px}
+.top-navigation .nav-link{justify-content:center;min-width:0;min-height:42px;margin:0;padding:8px 10px;gap:8px;white-space:nowrap;font-size:12px}
+.top-navigation .nav-link span{display:inline;overflow:hidden;text-overflow:ellipsis}
+.top-navigation .nav-link .badge{margin-left:0}
+.top-navigation .nav-label{display:none}
+.site-header+main{scroll-margin-top:170px}
+footer{padding-right:36px}
+@media(max-width:960px){.workspace{margin-left:0}.site-header .brand{font-size:25px}.site-header .topbar{padding:0 20px}.top-navigation{padding:4px 20px 10px}.top-navigation .nav-link{padding:7px 5px}.top-navigation .nav-link span{display:inline}.top-company{display:none}}
+@media(max-width:600px){.site-header .topbar{height:64px;padding:0 12px;gap:9px}.site-header .brand-name{display:none}.site-header .brand{font-size:0}.site-header .top-money{gap:9px;justify-content:space-between}.site-header .top-money small{font-size:8px}.site-header .top-money strong{font-size:10px}.top-actions{gap:4px}.top-actions .icon-button{width:34px;height:34px}.top-navigation{padding:3px 8px 8px;gap:3px}.top-navigation .nav-link{display:flex!important;min-height:44px;padding:7px 4px;flex-direction:column;gap:2px}.top-navigation .nav-link span{display:block!important;font-size:8px;line-height:1.1;max-width:100%;text-align:center}.top-navigation .nav-link svg{width:18px;height:18px}.top-navigation .nav-link .badge{display:none}main{padding-bottom:32px}footer{padding:15px 16px 24px}#toast{bottom:24px}.inbox-float{bottom:22px}}
 
