@@ -105,6 +105,8 @@ select{appearance:none;padding-right:35px;background-image:url("data:image/svg+x
 .top-company .avatar{width:32px;height:32px}
 .top-company #company-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .site-header .top-money{margin-left:auto;gap:24px}
+.top-finances{display:flex;align-items:center;gap:20px;margin-left:auto;min-width:0}
+.site-header .top-finances .top-money{margin-left:0}
 .top-actions{display:flex;align-items:center;gap:8px;flex:none}
 .top-actions .icon-button{width:40px;height:40px;border-radius:10px;display:inline-grid;place-items:center}
 .top-actions .settings-button[aria-current=page]{background:var(--soft);color:var(--green)}
@@ -117,4 +119,6 @@ select{appearance:none;padding-right:35px;background-image:url("data:image/svg+x
 footer{padding-right:36px}
 @media(max-width:960px){.workspace{margin-left:0}.site-header .brand{font-size:25px}.site-header .topbar{padding:0 20px}.top-navigation{padding:4px 20px 10px}.top-navigation .nav-link{padding:7px 5px}.top-navigation .nav-link span{display:inline}.top-company{display:none}}
 @media(max-width:600px){.site-header .topbar{height:64px;padding:0 12px;gap:9px}.site-header .brand-name{display:none}.site-header .brand{font-size:0}.site-header .top-money{gap:9px;justify-content:space-between}.site-header .top-money small{font-size:8px}.site-header .top-money strong{font-size:10px}.top-actions{gap:4px}.top-actions .icon-button{width:34px;height:34px}.top-navigation{padding:3px 8px 8px;gap:3px}.top-navigation .nav-link{display:flex!important;min-height:44px;padding:7px 4px;flex-direction:column;gap:2px}.top-navigation .nav-link span{display:block!important;font-size:8px;line-height:1.1;max-width:100%;text-align:center}.top-navigation .nav-link svg{width:18px;height:18px}.top-navigation .nav-link .badge{display:none}main{padding-bottom:32px}footer{padding:15px 16px 24px}#toast{bottom:24px}.inbox-float{bottom:22px}}
+@media(max-width:960px){.site-header .top-company{display:flex;max-width:145px}.top-finances{gap:12px}}
+@media(max-width:600px){.site-header .brand{display:none}.top-finances{gap:8px;flex:1;margin-left:0;justify-content:space-between}.site-header .top-company{max-width:105px;gap:4px;font-size:10px}.site-header .top-company .avatar{width:26px;height:26px}.site-header .top-money{flex:0 1 auto;gap:6px}.site-header .top-money small{font-size:7px}.site-header .top-money strong{font-size:9px}.site-header .topbar{gap:6px}.top-actions .icon-button{width:32px;height:32px}}
 
