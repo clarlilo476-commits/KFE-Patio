@@ -107,7 +107,8 @@ begin
    end
  from public.patio_careers_v2 c
  where c.state->>'started'='true' and c.state ? 'playerName'
-   and not coalesce((c.state->>'adminModified')::boolean,false)
+   and (not coalesce((c.state->>'adminModified')::boolean,false)
+     or exists(select 1 from private.patio_admin_accounts a where a.user_id=c.user_id))
  order by 4 desc,c.updated_at asc limit 50;
 end $$;
 revoke all on function public.patio_career_leaderboard_v2(text) from public,anon;
@@ -124,7 +125,8 @@ returns jsonb language sql security definer set search_path='' as $$
       where value->>'listed'='true' limit 20) i),'[]'::jsonb)
  ) from public.patio_careers_v2 c
  where c.user_id=p_id and c.state->>'started'='true' and auth.uid() is not null
-   and not coalesce((c.state->>'adminModified')::boolean,false)
+   and (not coalesce((c.state->>'adminModified')::boolean,false)
+     or exists(select 1 from private.patio_admin_accounts a where a.user_id=c.user_id))
 $$;
 revoke all on function public.patio_career_dealer_v2(uuid) from public,anon;
 grant execute on function public.patio_career_dealer_v2(uuid) to authenticated;

@@ -5,13 +5,13 @@ function adminBlockedView(title){
 const originalAdminAuctions=views.auctions,originalAdminTrades=views.trades,originalAdminRanking=views.ranking;
 views.auctions=()=>state.adminModified?adminBlockedView('Leilões ao vivo.'):originalAdminAuctions();
 views.trades=()=>state.adminModified?adminBlockedView('Trocas entre jogadores.'):originalAdminTrades();
-views.ranking=()=>`${state.adminModified?'<section class="panel admin-notice"><b>Carreira administrativa</b><p>Você pode consultar o ranking, mas esta concessionária não participa dele após um ajuste.</p></section>':''}${originalAdminRanking()}`;
+views.ranking=()=>`${state.adminModified?'<section class="panel admin-notice"><b>Conta do criador</b><p>Sua concessionária continua no ranking com os valores ajustados.</p></section>':''}${originalAdminRanking()}`;
 views.admin=()=>{
  if(!onlineSession||!adminAvailable)return empty('Painel indisponível.','Entre com a conta autorizada para abrir a administração.','#account','Ver conta');
  const reserved=(state.auctionHold||0)>0,tradeListed=state.inventory.some(i=>i.tradeListed),blocked=reserved||tradeListed;
  return `${heading('Administração.','Ajuste os indicadores da sua carreira principal para testar o jogo.',false)}
- <section class="panel admin-notice"><div class="panel-title"><h2>Carreira principal</h2><span class="badge ${state.adminModified?'yellow':'blue'}">${state.adminModified?'Ajustada · fora do ranking':'Ainda competitiva'}</span></div>
- <p>O primeiro ajuste marca esta carreira de forma permanente como administrativa. Ela sai do ranking e não poderá dar lances ou negociar com outros jogadores. Compras, vendas e propostas de clientes continuam disponíveis.</p>
+ <section class="panel admin-notice"><div class="panel-title"><h2>Carreira principal</h2><span class="badge ${state.adminModified?'yellow':'blue'}">${state.adminModified?'Conta do criador':'Ainda sem ajustes'}</span></div>
+ <p>Sua conta de criador permanece no ranking mesmo após ajustes. Leilões e trocas entre jogadores continuam desativados para esta carreira após o primeiro ajuste. Compras, vendas e propostas de clientes continuam disponíveis.</p>
  ${reserved?'<p class="red">Há dinheiro reservado em leilão. Aguarde a liberação antes de ajustar.</p>':''}${tradeListed?'<p class="red">Você tem um anúncio ativo entre jogadores. <a href="#trades">Abra Trocas e cancele o anúncio</a> para liberar os ajustes.</p>':''}<p class="hint">Encerre também propostas pendentes entre jogadores antes do primeiro ajuste.</p></section>
  <section class="panel admin-controls"><h2>Ajustar indicadores</h2><p>Os valores são validados e salvos pelo servidor. Limite de caixa e lucro: R$ 100 milhões.</p>
  <form id="admin-adjust-form"><div class="admin-fields"><label>Dinheiro no caixa<input name="cash" type="number" min="0" max="100000000" step="0.01" value="${state.cash}" required></label>
@@ -23,12 +23,12 @@ views.admin=()=>{
 };
 const originalAdminRender=render;
 render=function(){
- const index=nav.findIndex(entry=>entry[0]==='admin');
- if(adminAvailable&&index<0)nav.push(['admin','Administração','settings']);
- if(!adminAvailable&&index>=0)nav.splice(index,1);
+ for(const id of ['trades','profile','account','support','admin']){const index=nav.findIndex(entry=>entry[0]===id);if(index>=0)nav.splice(index,1);}
+ if(!nav.some(entry=>entry[0]==='settings'))nav.push(['settings','Configurações','settings']);
  originalAdminRender();
  if(state.adminModified){
-  for(const href of ['#auctions','#trades'])document.querySelectorAll(`.nav-link[href="${href}"]`).forEach(link=>link.style.display='none');
-  if(route!=='admin')document.querySelector('#main')?.insertAdjacentHTML('afterbegin','<div class="admin-banner" role="status"><b>Carreira administrativa</b><span>Valores ajustados não participam do ranking nem de negócios entre jogadores.</span><a href="#admin">Abrir painel</a></div>');
+  if(route!=='admin')document.querySelector('#main')?.insertAdjacentHTML('afterbegin','<div class="admin-banner" role="status"><b>Conta do criador</b><span>Sua concessionária participa do ranking. Trocas e lances ficam desativados após ajustes.</span><a href="#admin">Abrir painel</a></div>');
  }
 };
+const adminSettingsView=views.settings;
+views.settings=()=>adminSettingsView()+`<section class="panel"><h2>Mais opções</h2><p>Conta, suporte e trocas ficam aqui para manter o menu principal fácil de navegar.</p><div class="flow-actions"><a class="button" href="#account">Minha conta</a><a class="button" href="#profile">Meu perfil</a><a class="button" href="#trades">Trocas entre jogadores</a><a class="button" href="#support">Ajuda e denúncias</a>${adminAvailable?'<a class="button primary" href="#admin">Administração</a>':''}</div></section>`;
