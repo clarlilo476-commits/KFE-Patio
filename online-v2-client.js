@@ -15,6 +15,7 @@ if(window.PATIO_ONLINE_V2){
   const before=state.day;
   try{
    const result=await careerV2Request({action,actionId:crypto.randomUUID(),revision:cloudVersion,payload});
+   if(action==='counter')dealDrafts.delete(payload.offerId);
    cloudVersion=result.revision;replaceCareerState(result.state);render();
    if(action==='start'){if($('#welcome').open)$('#welcome').close();location.hash='dashboard';maybeTutorial();}
    if(action==='advance'&&state.day>before&&typeof showDayTransition==='function')showDayTransition(before,state.day);
