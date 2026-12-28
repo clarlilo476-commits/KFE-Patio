@@ -60,14 +60,14 @@ function liveRanking(){
   <div class="segments rank-metrics">${Object.entries(labels).map(([key,label])=>`<button class="${rankMetric===key?'active':''}" data-rank-metric="${key}" aria-pressed="${rankMetric===key}">${label}</button>`).join('')}</div>
   <div class="flow-actions"><button class="button" data-rank-refresh ${rankLoading?'disabled':''}>Atualizar agora</button><a class="button" href="#profile">Meu perfil</a></div>
   <p role="status" aria-live="polite">${rankLoading?'Consultando ranking…':rankError?esc(rankError):rankFetched?'Atualizado às '+new Date(rankFetched).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</p>
-  ${rows.length?`<div class="table-scroll"><table><thead><tr><th>Posição</th><th>Jogador</th><th>Concessionária</th><th>${labels[rankMetric]}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="rank">${String(i+1).padStart(2,'0')}</td><td><a href="#dealer/${window.PATIO_ONLINE_V2?'account':esc(r.dealer_kind)}/${esc(r.dealer_id)}">${esc(r.player_name)}</a></td><td><strong>${esc(r.company)}</strong></td><td>${metricValue(r.metric_value)}</td></tr>`).join('')}</tbody></table></div>`:
+  ${rows.length?`<div class="table-scroll"><table><thead><tr><th>Posição</th><th>Jogador</th><th>Concessionária</th><th>${labels[rankMetric]}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="rank">${String(i+1).padStart(2,'0')}</td><td><a href="#dealer/${window.PATIO_ONLINE_V2?'account':esc(r.dealer_kind)}/${esc(r.dealer_id)}">${esc(r.player_name)}</a></td><td><span class="rank-dealer"><span class="rank-dealer-logo">${DealerLogos.logo(r.logo)}</span><strong>${esc(r.company)}</strong></span></td><td>${metricValue(r.metric_value)}</td></tr>`).join('')}</tbody></table></div>`:
   !rankLoading&&!rankError?'<div class="empty"><h2>Ranking zerado</h2><p>Crie um perfil para participar.</p></div>':''}</section>`;
 }
 async function refreshRanking(){
   if(rankLoading)return;
   if(!cloudReady()){rankError='Conexão online indisponível.';return;}
   rankLoading=true;rankError='';if(route==='ranking')render();
-  try{rankCache=await cloudRequest(window.PATIO_ONLINE_V2?'/rest/v1/rpc/patio_career_leaderboard_v2':'/rest/v1/rpc/patio_public_leaderboard_v2',{p_metric:rankMetric},window.PATIO_ONLINE_V2?await token():undefined);rankFetched=Date.now();}
+  try{rankCache=await cloudRequest(window.PATIO_ONLINE_V2?'/rest/v1/rpc/patio_career_leaderboard_v3':'/rest/v1/rpc/patio_public_leaderboard_v2',{p_metric:rankMetric},window.PATIO_ONLINE_V2?await token():undefined);rankFetched=Date.now();}
   catch(e){rankError='Não foi possível atualizar o ranking. Confira a conexão e tente novamente.';}
   finally{rankLoading=false;if(route==='ranking')render();}
 }
@@ -83,3 +83,4 @@ document.addEventListener('click',e=>{
 });
 setInterval(()=>{if(route==='ranking')refreshRanking();},RANK_INTERVAL);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&route==='ranking'&&Date.now()-rankFetched>=RANK_INTERVAL)refreshRanking();});
+

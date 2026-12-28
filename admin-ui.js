@@ -23,12 +23,17 @@ views.admin=()=>{
 };
 const originalAdminRender=render;
 render=function(){
- for(const id of ['trades','profile','account','support','admin']){const index=nav.findIndex(entry=>entry[0]===id);if(index>=0)nav.splice(index,1);}
- if(!nav.some(entry=>entry[0]==='settings'))nav.push(['settings','Configurações','settings']);
+ for(const id of ['facilities','profile','account','support','admin','settings']){const index=nav.findIndex(entry=>entry[0]===id);if(index>=0)nav.splice(index,1);}
+ const chatIndex=nav.findIndex(entry=>entry[0]==='chat'),rankIndex=nav.findIndex(entry=>entry[0]==='ranking');
+ if(chatIndex>=0&&rankIndex>=0&&chatIndex>rankIndex){const [chatEntry]=nav.splice(chatIndex,1);nav.splice(nav.findIndex(entry=>entry[0]==='ranking'),0,chatEntry);}
  originalAdminRender();
  if(state.adminModified){
   if(route!=='admin')document.querySelector('#main')?.insertAdjacentHTML('afterbegin','<div class="admin-banner" role="status"><b>Conta do criador</b><span>Sua concessionária participa do ranking. Trocas e lances ficam desativados após ajustes.</span><a href="#admin">Abrir painel</a></div>');
  }
 };
 const adminSettingsView=views.settings;
-views.settings=()=>adminSettingsView()+`<section class="panel"><h2>Mais opções</h2><p>Conta, suporte e trocas ficam aqui para manter o menu principal fácil de navegar.</p><div class="flow-actions"><a class="button" href="#account">Minha conta</a><a class="button" href="#profile">Meu perfil</a><a class="button" href="#trades">Trocas entre jogadores</a><a class="button" href="#support">Ajuda e denúncias</a>${adminAvailable?'<a class="button primary" href="#admin">Administração</a>':''}</div></section>`;
+views.settings=()=>adminSettingsView()+`<section class="panel"><h2>Conta e suporte</h2><div class="flow-actions"><a class="button" href="#account">Minha conta</a><a class="button" href="#profile">Meu perfil</a><a class="button" href="#support">Ajuda e denúncias</a>${adminAvailable?'<a class="button primary" href="#admin">Administração</a>':''}</div></section>`;
+const dealershipInventoryView=views.inventory,dealershipFacilityView=views.facilities;
+const dealershipPages=active=>`<div class="settings-tabs dealership-pages" aria-label="Páginas da concessionária"><a class="button ${active==='inventory'?'primary':''}" href="#inventory" ${active==='inventory'?'aria-current="page"':''}>Veículos do pátio</a><a class="button ${active==='facilities'?'primary':''}" href="#facilities" ${active==='facilities'?'aria-current="page"':''}>Estrutura e oficina</a></div>`;
+views.inventory=()=>dealershipPages('inventory')+dealershipInventoryView();
+views.facilities=()=>dealershipPages('facilities')+dealershipFacilityView();

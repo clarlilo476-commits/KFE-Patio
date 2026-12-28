@@ -14,15 +14,6 @@ function access(s,c,price,source='popular',plan='cash',catalog){
   if((s.facility?.expansions||0)<3||!s.facility?.workshop)return 'Superesportivo: exige 3 ampliações da concessionária e oficina própria.';
  }
  if(kind==='sport'&&source==='sport'&&(reputation<70||sales<3))return 'Loja de esportivos: exige reputação 70 e 3 vendas. Tente importados ou montadoras.';
- if(c.category==='sport'){
-  const collection=catalog||[...(root.CATALOG||[]),...(root.EXTRA_CATALOG||[]),...(root.EXPANSION_CATALOG||[])];
-  const worth=E.worth(s,collection),profit=Math.max(0,s.profit||0);
-  if(price>worth||price>2.5*profit)return 'Comprove capacidade: preço até seu patrimônio líquido e até 2,5 vezes seu lucro acumulado positivo.';
- }
- if(plan==='installment'){
-  const collection=catalog||[...(root.CATALOG||[]),...(root.EXTRA_CATALOG||[]),...(root.EXPANSION_CATALOG||[])];
-  if(E.debt(s)+price*.6*1.08>E.worth(s,collection)*.35)return 'Limite de financiamento: dívidas após a compra não podem passar de 35% do patrimônio.';
- }
  return null;
 }
 const originalBuy=E.buy;

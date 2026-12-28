@@ -8,7 +8,7 @@ const R=globalThis.PatioReputation;
 const A=globalThis.AntiGustavo;
 const car=id=>catalog.find(c=>c.id===id);
 
-test('esportivos, raros e Ferrari exigem reputação, vendas, estrutura e capacidade financeira',()=>{
+test('esportivos, raros e Ferrari exigem reputação, vendas e estrutura',()=>{
  const s=newCareer();s.cash=10_000_000;s.profit=2_000_000;
  assert.match(A.access(s,car(26),200_000,'sport'),/reputação 70/);
  assert.equal(A.access(s,car(26),200_000,'imported'),null);
@@ -23,15 +23,13 @@ test('esportivos, raros e Ferrari exigem reputação, vendas, estrutura e capaci
  assert.match(A.access(s,car(33),500_000,'imported'),/reputação 95/);
  s.reputation=95;s.sales=20;
  assert.equal(A.access(s,car(33),500_000,'imported'),null);
- s.profit=0;
- assert.match(A.access(s,car(26),200_000,'imported'),/lucro acumulado/);
- s.profit=2_000_000;s.cash=100_000;
- assert.match(A.access(s,car(26),10_000_000,'imported'),/patrimônio líquido/);
+ s.profit=0;s.cash=100_000;
+ assert.equal(A.access(s,car(26),10_000_000,'imported','installment',catalog),null);
 });
 
-test('o limite de dívidas financiadas vale também para carros populares',()=>{
+test('financiamento não bloqueia um veículo apenas pela dívida existente',()=>{
  const s=newCareer();s.loans=[{remaining:200_000}];
- assert.match(A.access(s,car(4),100_000,'popular','installment',catalog),/35%/);
+ assert.equal(A.access(s,car(4),100_000,'popular','installment',catalog),null);
 });
 
 test('loja esportiva renova com estoque escasso; campanha custa dinheiro e atrai por sete dias',()=>{
