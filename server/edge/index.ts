@@ -24,10 +24,14 @@ Deno.serve(async request=>{
     if(!user.id||user.is_anonymous)return json({error:'Conta permanente necessária.'},403);
     const body=await request.json();
     if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'Pedido inválido.'},400);
+    const admin=body.action==='snapshot'||body.action==='adminAdjust'
+      ?await api('/rest/v1/rpc/patio_admin_access_v1',{p_user_id:user.id},serviceKey,'Bearer '+serviceKey)
+      :false;
     const initial=await api('/rest/v1/rpc/patio_career_bootstrap_v2',{
       p_user_id:user.id,p_state:newCareer()
     },serviceKey,'Bearer '+serviceKey);
-    if(body.action==='snapshot')return json(initial);
+    if(body.action==='snapshot')return json({...initial,adminAvailable:admin===true});
+    if(body.action==='adminAdjust'&&admin!==true)return json({error:'Acesso de administrador necessário.'},403);
     if(typeof body.action!=='string'||typeof body.actionId!=='string'||typeof body.revision!=='number')
       return json({error:'Pedido inválido.'},400);
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.actionId))
@@ -40,7 +44,7 @@ Deno.serve(async request=>{
         return json(repeated);
       }catch{return json({error:'Atualize a carreira antes de continuar.',current:initial},409);}
     }
-    const next=applyCareerAction(initial.state,body.action,body.payload||{});
+    const next=applyCareerAction(initial.state,body.action,body.payload||{},{admin:admin===true});
     const committed=await api('/rest/v1/rpc/patio_career_commit_v2',{
       p_user_id:user.id,p_revision:body.revision,p_action_id:body.actionId,p_state:next
     },serviceKey,'Bearer '+serviceKey);

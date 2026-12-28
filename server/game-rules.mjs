@@ -35,12 +35,23 @@ export function newCareer(){
   M.ensure(s);F.ensure(s);N.ensure(s,catalog);
   return s;
 }
-export function applyCareerAction(original,action,p={}){
+export function applyCareerAction(original,action,p={},context={}){
   const s=structuredClone(original);
   M.ensure(s);F.ensure(s);N.ensure(s,catalog);
   const err=value=>{if(value)fail(value);};
   const cost=value=>{if(!Number.isFinite(value)||value<0)fail('Custo inválido.');if(s.cash<value)fail('Saldo insuficiente.');s.cash=E.round(s.cash-value);};
   switch(action){
+    case 'adminAdjust':{
+      if(context.admin!==true)fail('Acesso de administrador necessário.');
+      if((s.auctionHold||0)>0)fail('Aguarde ou encerre os lances com saldo reservado antes do ajuste.');
+      const keys=Object.keys(p);
+      if(!keys.length||keys.some(k=>!['cash','profit','reputation','sales'].includes(k)))fail('Escolha apenas indicadores permitidos.');
+      const limits={cash:[0,100000000],profit:[-100000000,100000000],reputation:[0,100],sales:[0,10000]};
+      for(const key of keys){const value=p[key],range=limits[key];if(typeof value!=='number'||!Number.isFinite(value)||value<range[0]||value>range[1]||(key==='sales'&&!Number.isInteger(value))||(key!=='sales'&&Math.abs(Math.round(value*100)-value*100)>1e-6))fail('Valor administrativo inválido: '+key+'.');s[key]=value;}
+      s.adminModified=true;s.adminAdjustmentCount=(s.adminAdjustmentCount||0)+1;
+      E.log(s,'Ajuste administrativo de '+keys.join(', '),0);
+      break;
+    }
     case 'start':{
       if(s.started)fail('Concessionária já criada.');
       const name=String(p.company||'').trim();

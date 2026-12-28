@@ -19,7 +19,7 @@ if(window.PATIO_ONLINE_V2){
    cloudVersion=result.revision;replaceCareerState(result.state);render();
    if(action==='start'){if($('#welcome').open)$('#welcome').close();location.hash='dashboard';maybeTutorial();}
    if(action==='advance'&&state.day>before&&typeof showDayTransition==='function')showDayTransition(before,state.day);
-   if(after)after();else toast('Mudança salva no servidor.');
+   if(after)after();else toast(action==='adminAdjust'?'Ajustes administrativos salvos na sua carreira.':'Mudança salva no servidor.');
   }catch(error){toast(error.message||'Não foi possível concluir a operação.');
    try{const fresh=await careerV2Request({action:'snapshot'});cloudVersion=fresh.revision;replaceCareerState(fresh.state);render();}catch{}
   }finally{actionBusy=false;}
@@ -93,6 +93,8 @@ if(window.PATIO_ONLINE_V2){
    action='renameProfile';payload={player:new FormData(form).get('player')};
   }else if(form.id==='identity-form'){
    const d=new FormData(form);action='identity';payload={company:d.get('company'),logo:d.get('logo')};
+  }else if(form.id==='admin-adjust-form'){
+   const d=new FormData(form);action='adminAdjust';payload={cash:Number(d.get('cash')),profit:Number(d.get('profit')),reputation:Number(d.get('reputation')),sales:Number(d.get('sales'))};
   }
   if(!action)return;
   event.preventDefault();event.stopImmediatePropagation();sendCareerAction(action,payload);

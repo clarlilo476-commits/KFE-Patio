@@ -1,5 +1,5 @@
 'use strict';
-let onlineSession=null,cloudVersion=0,onlineBusy=false;
+let onlineSession=null,cloudVersion=0,onlineBusy=false,adminAvailable=false;
 const cloudConfig=window.PATIO_SUPABASE||{};
 const cloudReady=()=>/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cloudConfig.url||'')&&!!cloudConfig.key&&!/^sb_secret_/i.test(cloudConfig.key);
 window.PATIO_TEST_MODE=false;
@@ -29,10 +29,10 @@ async function activateAccount(session){
   if(window.PATIO_TEST_MODE)throw Error('O modo de teste não conecta contas. Abra o jogo normal para entrar.');
   onlineSession=session;storeSession();
   if(window.PATIO_ONLINE_V2){
-    try{const result=await careerV2Request({action:'snapshot'});cloudVersion=result.revision;activateCareer(result.state);cloudError='';render();
+    try{const result=await careerV2Request({action:'snapshot'});cloudVersion=result.revision;adminAvailable=result.adminAvailable===true;activateCareer(result.state);cloudError='';render();
       if(state.started){$('#welcome').close();maybeTutorial();}else if(!$('#welcome').open)$('#welcome').showModal();
       document.dispatchEvent(new Event('patio:account-ready'));return;
-    }catch(e){onlineSession=null;storeSession();throw e;}
+    }catch(e){onlineSession=null;adminAvailable=false;storeSession();throw e;}
   }
   const access=await token(),rows=await cloudRequest('/rest/v1/patio_careers?select=state,revision&user_id=eq.'+encodeURIComponent(session.user.id),undefined,access,'GET');
   const row=rows[0],pending=readSync(session.user.id);cloudVersion=row?.revision||0;
@@ -46,7 +46,7 @@ async function activateAccount(session){
 async function initializeOnline(){
   if(window.PATIO_TEST_MODE)return;
   if(!cloudReady())return;
-  try{const stored=JSON.parse(sessionStorage.getItem('patio-session')||'null');if(stored?.user?.id){await activateAccount(stored);render();if(!state.started&&!$('#welcome').open)$('#welcome').showModal();else if(state.started)maybeTutorial();}}catch{onlineSession=null;storeSession();if(window.PATIO_ONLINE_V2){location.hash='account';toast('Não foi possível carregar a carreira online. Entre novamente.');}else{const local=loadLocal(localCareerKey);if(local)activateCareer(local);}render();}
+  try{const stored=JSON.parse(sessionStorage.getItem('patio-session')||'null');if(stored?.user?.id){await activateAccount(stored);render();if(!state.started&&!$('#welcome').open)$('#welcome').showModal();else if(state.started)maybeTutorial();}}catch{onlineSession=null;adminAvailable=false;storeSession();if(window.PATIO_ONLINE_V2){location.hash='account';toast('Não foi possível carregar a carreira online. Entre novamente.');}else{const local=loadLocal(localCareerKey);if(local)activateCareer(local);}render();}
 }
 function onlinePanel(){
   const configured=cloudReady();
@@ -85,7 +85,7 @@ document.addEventListener('click',async event=>{
       const rows=await cloudRequest('/rest/v1/rpc/patio_ranking',{},await token());
       $('#online-ranking').innerHTML='<h3>Top 50 online · demonstrativo</h3><p>Valores informados pelo navegador.</p><ol>'+rows.map(r=>`<li>${esc(r.company)} · ${money(r.worth)}</li>`).join('')+'</ol>';
     }else if(b.dataset.online==='logout'){
-      if(window.PATIO_ONLINE_V2){await cloudRequest('/auth/v1/logout',{},await token());onlineSession=null;cloudVersion=0;storeSession();activateCareer(E.create(catalog));location.hash='account';render();return;}
+      if(window.PATIO_ONLINE_V2){await cloudRequest('/auth/v1/logout',{},await token());onlineSession=null;cloudVersion=0;adminAvailable=false;storeSession();activateCareer(E.create(catalog));location.hash='account';render();return;}
       save();
       if(!await saveCloud(true)){onlineStatus('Não foi possível enviar tudo à nuvem. Sua cópia continua neste navegador. Reconecte-se e tente sair novamente.');return;}
       await cloudRequest('/auth/v1/logout',{},await token());onlineSession=null;cloudVersion=0;storeSession();activateCareer(loadLocal(localCareerKey)||E.create(catalog));complete('Você saiu da conta.');location.hash='dashboard';if(!state.started&&!$('#welcome').open)$('#welcome').showModal();
