@@ -124,14 +124,14 @@ footer{padding-right:36px}
 .market-controls{position:sticky;top:var(--market-control-top,170px);z-index:24;background:var(--bg);padding:8px 0 12px;box-shadow:0 8px 18px -18px #0008}
 .market-controls .supplier-tabs{margin:0 0 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .market-controls .supplier-tabs .button{min-width:0;padding:8px 5px}
-.market-controls>.notice{margin:0 0 8px;padding:7px 12px}
-.market-controls>.notice p{display:none}
+
+
 .market-controls .brand-selector{margin:0 0 8px}
 .market-controls .brand-choice{padding:8px 10px;flex-basis:116px}
 .market-controls .market-filters{padding:10px;gap:8px}
 .market-controls .market-filter-slot{position:static;height:auto!important}
 .market-controls .market-filters.is-floating{position:static;visibility:visible;pointer-events:auto;opacity:1;transform:none;width:auto;max-height:none;overflow:visible}
-@media(max-width:600px){.market-controls{padding:5px 0 8px}.market-controls .supplier-tabs{gap:3px}.market-controls .supplier-tabs .button{font-size:9px;padding:5px 2px;min-height:36px}.market-controls>.notice{display:none}.market-controls .brand-choice{flex-basis:100px;padding:6px}.market-controls .market-filters{gap:5px;padding:7px}.market-controls .market-filters label{min-width:0;flex-basis:30%;font-size:10px}.market-controls .market-filters label:first-child{flex-basis:100%}.market-controls .market-filters select,.market-controls .market-filters input{min-height:36px;font-size:11px}.market-controls .market-filters>.button{min-height:36px;font-size:10px}}
+@media(max-width:600px){.market-controls{padding:5px 0 8px}.market-controls .supplier-tabs{gap:3px}.market-controls .supplier-tabs .button{font-size:9px;padding:5px 2px;min-height:36px}.market-controls .brand-choice{flex-basis:100px;padding:6px}.market-controls .market-filters{gap:5px;padding:7px}.market-controls .market-filters label{min-width:0;flex-basis:30%;font-size:10px}.market-controls .market-filters label:first-child{flex-basis:100%}.market-controls .market-filters select,.market-controls .market-filters input{min-height:36px;font-size:11px}.market-controls .market-filters>.button{min-height:36px;font-size:10px}}
 .inbox-tabs{width:max-content;max-width:100%;margin:0 0 20px}
 .inbox-tabs button{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .inbox-tabs button.active .badge{background:#ffffff30;color:inherit}
@@ -139,4 +139,5 @@ footer{padding-right:36px}
 .chat-player-search label{flex:1 1 180px}
 .chat-player-search input{width:100%}
 .chat-player-search .button{min-height:40px}
+
 
