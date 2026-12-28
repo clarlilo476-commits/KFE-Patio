@@ -28,8 +28,12 @@ function offerSummary(o,c,it) {
     <p>${o.type==='installment'?`${money(t.grossCash)} de entrada<br>${o.installments??6} × ${money(t.installment)}`:o.type==='trade'?`${esc(car(o.tradeId).brand+' '+car(o.tradeId).name)} avaliado em ${money(o.tradeValue)}<br>Diferença: ${money(t.grossCash)}`:`Pagamento no ${esc(o.payment||'Pix')}`}</p>
     ${t.costs?`<small>Benefícios: ${money(t.costs)} de custo</small>`:''}`;
 }
+let inboxTab='proposals';
+document.addEventListener('click',e=>{const tab=e.target.closest('[data-inbox-tab]');if(!tab)return;inboxTab=tab.dataset.inboxTab;render();});
+function inboxTabs(){return `<div class="segments inbox-tabs" role="group" aria-label="Tipo de atendimento"><button data-inbox-tab="proposals" class="${inboxTab==='proposals'?'active':''}" aria-pressed="${inboxTab==='proposals'}">Propostas <span class="badge">${state.offers.length}</span></button><button data-inbox-tab="orders" class="${inboxTab==='orders'?'active':''}" aria-pressed="${inboxTab==='orders'}">Encomendas <span class="badge">${(state.orders||[]).filter(o=>o.status==='searching').length}</span></button></div>`;}
 function proposalsView() {
-  return `${heading('Boas conversas. Bons negócios.','Conheça quem está do outro lado e encontre um acordo para os dois.')}${leadPanel()}<div class="notice warning">${icon('mail')} Você pode negociar preço, pagamento, troca e benefícios. A venda só acontece ao aceitar a oferta vigente.</div>
+  if(inboxTab==='orders')return `${heading('Encomendas.','Pedidos de modelos específicos e entregas em andamento.')}${inboxTabs()}${leadPanel()}`;
+  return `${heading('Propostas.','Negocie com clientes interessados nos seus veículos.')}${inboxTabs()}<div class="notice warning">${icon('mail')} Você pode negociar preço, pagamento, troca e benefícios. A venda só acontece ao aceitar a oferta vigente.</div>
     ${state.offers.length?state.offers.map(o=>{
       const it=item(o.uid),c=car(it.carId),latest=[...o.history].reverse().find(m=>m.speaker==='client');
       return `<article class="proposal proposal-rich"><div class="proposal-main"><div class="client-line"><span class="avatar">${clientInitials(o)}</span><div><h2>${esc(o.name)}</h2><small>${esc(o.profile.buyerLabel||o.profile.label)} · ${esc(o.profile.city)}</small></div><span class="badge ${o.closed?'red':o.lastResponse==='accepted'?'':'blue'}">${o.closed?'Conversa encerrada':o.lastResponse==='accepted'?'Acordo aprovado':paymentLabel(o)}</span></div>
