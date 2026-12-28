@@ -139,5 +139,11 @@ footer{padding-right:36px}
 .chat-player-search label{flex:1 1 180px}
 .chat-player-search input{width:100%}
 .chat-player-search .button{min-height:40px}
+.dealer-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px}
+.dealer-profile-logo,.dealer-profile-logo svg{display:block;width:48px;height:48px}
+.dealer-car .car-body{display:flex;flex-direction:column;gap:8px}
+.dealer-car .car-body p{color:var(--muted);font-size:12px}
+.dealer-car .dealer-asking-price{font-size:17px;font-variant-numeric:tabular-nums}
+.dealer-car .button{margin-top:auto}
 
 
