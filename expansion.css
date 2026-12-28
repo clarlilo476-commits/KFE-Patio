@@ -14,7 +14,11 @@
 .market-search-wrap{display:block;position:relative}.market-search-wrap input{padding-right:44px}.market-search-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:8px;background:var(--green-soft,#e9f3ee);color:var(--green);font-size:24px;line-height:1;cursor:pointer}.market-search-clear[hidden]{display:none}
 .market-filter-slot{position:relative}.market-filters.is-floating{position:fixed;z-index:14;top:var(--market-filter-top);width:var(--market-filter-width);max-height:calc(100vh - var(--market-filter-top) - 8px);overflow:auto;visibility:hidden;pointer-events:none;opacity:0;transform:translateY(-10px);transition:opacity 180ms ease,transform 180ms ease,visibility 180ms}.market-filters.is-floating.is-visible{visibility:visible;pointer-events:auto;opacity:1;transform:translateY(0)}
 .market-count,.market-pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0;font-size:13px;color:var(--muted)}
-.market-pagination{justify-content:center;margin:30px 0}.lot-unavailable .car-photo img{filter:saturate(.35)}
+.market-pagination{justify-content:center;margin:30px 0}
+.lot-unavailable{border:2px solid #b84949!important;background:color-mix(in srgb,var(--surface,#fff) 93%,#b84949);box-shadow:0 0 0 2px #b8494918}
+.lot-unavailable .car-photo img{filter:grayscale(1);opacity:.72}
+.lot-unavailable .car-photo .badge{background:#a53232;color:#fff;border-color:#a53232}
+.lot-unavailable .car-body>h3,.lot-unavailable .car-prices strong{color:#9f2f2f}
 .shipment-panel{margin-top:28px}.shipment-row{display:flex;gap:18px;align-items:center;border-top:1px solid var(--line);padding:18px 0}.shipment-row img{width:120px;height:76px;object-fit:cover;border-radius:8px}.shipment-row>div{flex:1}.shipment-row p{margin:6px 0}.shipment-row progress{width:100%;max-width:300px;accent-color:var(--green)}
 .market-purchase label{display:block;margin:16px 0}.market-purchase select{width:100%}.market-purchase .info-row{gap:14px}
 .second-photo{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px}.second-photo summary{cursor:pointer;font-weight:600;padding:6px}.second-photo img{width:100%;height:auto;border-radius:8px;margin-top:14px}
