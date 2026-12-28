@@ -1,8 +1,8 @@
 'use strict';
-const PROFILE_KEY='patio-player-profile-v1';
+const PROFILE_KEY=window.PATIO_TEST_MODE?'patio-test-profile-v1':'patio-player-profile-v1';
 let playerProfile=null,profileTimer,profileSyncPromise=null,lastProfileSnapshot='';
 try{
-  const saved=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');
+  const saved=window.PATIO_ONLINE_V2?null:JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');
   if(saved&&/^[0-9a-f]{64}$/.test(saved.token)&&typeof saved.name==='string')playerProfile=saved;
 }catch{}
 function storePlayerProfile(){
@@ -11,6 +11,7 @@ function storePlayerProfile(){
 function setPlayerProfile(name){
   name=String(name||'').trim();
   if(name.length<2||name.length>32||/[\u0000-\u001f\u007f]/.test(name))throw Error('Use um nome de 2 a 32 caracteres.');
+  if(window.PatioModeration&&!PatioModeration.check(name,{max:32,kind:'profile'}).ok)throw Error(PatioModeration.GENERIC);
   if(!playerProfile){
     const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
     playerProfile={name,token:Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''),linkedUser:null};
@@ -24,9 +25,10 @@ function profileCareer(){
 }
 function profilePayload(){
   const career=profileCareer();
-  return {p_token:playerProfile.token,p_name:playerProfile.name,p_company:career.company,p_worth:Math.max(0,E.worth(career,catalog))};
+  return {p_token:playerProfile.token,p_name:playerProfile.name,p_company:career.company,p_worth:Math.max(0,E.worth(career,catalog)),p_profit:Number(career.profit)||0,p_reputation:Number(career.reputation)||0};
 }
 async function syncPlayerProfile(force=false){
+  if(window.PATIO_TEST_MODE)return false;
   if(!playerProfile||!cloudReady()||(!force&&(onlineSession||!state.started)))return false;
   if(profileSyncPromise)return profileSyncPromise;
   const payload=profilePayload(),snapshot=JSON.stringify(payload);
@@ -41,6 +43,7 @@ async function syncPlayerProfile(force=false){
   return profileSyncPromise;
 }
 function queuePlayerProfile(){
+  if(window.PATIO_TEST_MODE)return;
   if(!playerProfile||playerProfile.linkedUser||onlineSession||!state?.started)return;
   clearTimeout(profileTimer);profileTimer=setTimeout(()=>syncPlayerProfile(),15000);
 }
@@ -84,6 +87,7 @@ function accountAuctions(){
   <a class="button primary" href="#account">Acessar minha conta</a></section>`;
 }
 document.addEventListener('submit',e=>{
+  if(window.PATIO_ONLINE_V2)return;
   if(e.target.id!=='player-profile-form'&&e.target.id!=='welcome-form')return;
   const name=new FormData(e.target).get('player');if(name===null)return;
   try{

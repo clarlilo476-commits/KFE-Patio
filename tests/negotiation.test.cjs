@@ -51,6 +51,15 @@ test('prazo maior e entrada menor aumentam o risco estimado de parcelas',()=>{
 test('variações de abertura acompanham cliente, carro e tipo de proposta',()=>{
   const s=fresh();for(let i=0;i<12;i++)s.offers.push({...s.offers[0],id:'variation-'+i,name:'Cliente '+i,negotiationVersion:undefined,type:['cash','installment','trade'][i%3],tradeId:2,tradeValue:18000});N.ensure(s,cat);const lines=s.offers.slice(3).map(o=>o.history[0].text);assert.ok(new Set(lines).size>=8);assert.ok(lines.every(line=>line.includes('Gol')));
 });
+test('abertura da troca identifica o veículo oferecido',()=>{
+  const s=fresh(),template=s.offers[0];let found=false;
+  for(let i=0;i<100;i++){
+    const o={...template,id:'trade-name-'+i,type:'trade',tradeId:39,tradeValue:18000,negotiationVersion:undefined};
+    s.offers.push(o);N.ensure(s,cat);
+    if(o.type==='trade'){assert.match(o.history[0].text,new RegExp(cat.find(c=>c.id===39).brand+' '+cat.find(c=>c.id===39).name));assert.doesNotMatch(o.history[0].text,/Uno/);found=true;break;}
+  }
+  assert.ok(found,'ao menos um comprador manteve a troca');
+});
 test('perfil importado malformado é rejeitado',()=>{
   const s=fresh();assert.equal(N.validOffer(null),false);s.offers[0].history=[{speaker:'script',text:'invalid'}];assert.equal(N.validOffer(s.offers[0]),false);
 });

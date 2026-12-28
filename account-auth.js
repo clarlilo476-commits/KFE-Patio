@@ -11,7 +11,7 @@ function accountView(){
   let content='';
   if(onlineSession){
     content=`<span class="badge">Conectado</span><h2>Sua conta</h2><p>${esc(onlineSession.user.email||'Jogador')}</p>
-    <div class="flow-actions"><button class="button primary" data-online="sync">Salvar na nuvem</button><button class="button" data-online="logout">Sair da conta</button></div>`;
+    <div class="flow-actions">${window.PATIO_ONLINE_V2?'':'<button class="button primary" data-online="sync">Salvar na nuvem</button>'}<button class="button" data-online="logout">Sair da conta</button></div>`;
   }else if(accountMode==='login'){
     content=`${tabs}<h2>Acesse sua conta</h2><p>Entre com seu e-mail e senha.</p>
     <form id="online-form"><label>E-mail<input name="email" type="email" autocomplete="email" spellcheck="false" required></label>
